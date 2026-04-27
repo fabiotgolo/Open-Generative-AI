@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { ImageStudio, VideoStudio, LipSyncStudio, CinemaStudio, MarketingStudio, WorkflowStudio, AgentStudio, getUserBalance } from 'studio';
 import axios from 'axios';
 import ApiKeyModal from './ApiKeyModal';
+import GuideView from './GuideView';
 
 const TABS = [
   { id: 'image',   label: 'Image Studio' },
@@ -14,6 +15,7 @@ const TABS = [
   { id: 'marketing', label: 'Marketing Studio' },
   { id: 'workflows', label: 'Workflows' },
   { id: 'agents', label: 'Agents' },
+  { id: 'guide', label: 'Guia' },
 ];
 
 const STORAGE_KEY = 'muapi_key';
@@ -306,6 +308,7 @@ export default function StandaloneShell() {
         {activeTab === 'marketing' && <MarketingStudio apiKey={apiKey} droppedFiles={droppedFiles} onFilesHandled={handleFilesHandled} />}
         {activeTab === 'workflows' && <WorkflowStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} />}
         {activeTab === 'agents' && <AgentStudio apiKey={apiKey} isHeaderVisible={isHeaderVisible} onToggleHeader={setIsHeaderVisible} />}
+        {activeTab === 'guide' && <GuideView />}
       </div>
 
       {/* Settings Modal */}
