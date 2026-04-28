@@ -13,6 +13,7 @@ import {
   getQualityFieldForI2IModel,
   getMaxImagesForI2IModel,
 } from "../models.js";
+import ErrorModal from "./ErrorModal";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -113,7 +114,7 @@ function UploadButton({ apiKey, maxImages, onSelect, onClear, initialUrls = [] }
     const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
     const tooLarge = files.filter((f) => f.size > MAX_IMAGE_SIZE);
     if (tooLarge.length > 0) {
-      alert(
+      setError(
         `The following images are too large (max 10MB): ${tooLarge.map((f) => f.name).join(", ")}`,
       );
       return;
@@ -170,7 +171,7 @@ function UploadButton({ apiKey, maxImages, onSelect, onClear, initialUrls = [] }
         }),
       );
     } catch (err) {
-      alert(`Image upload failed: ${err.message}`);
+      setError(`Image upload failed: ${err.message}`);
     } finally {
       setUploading(false);
       setLastUploadProgress(0);
@@ -772,6 +773,7 @@ export default function ImageStudio({
   const [activeHistoryIdx, setActiveHistoryIdx] = useState(0);
   const [batchSize, setBatchSize] = useState(1);
   const [localHistory, setLocalHistory] = useState([]); // [{id,url,prompt,model,aspect_ratio,timestamp}]
+  const [error, setError] = useState(null);
 
   // Use prop history if provided, otherwise local
   const history = historyItems ?? localHistory;
@@ -862,7 +864,7 @@ export default function ImageStudio({
     const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
     const tooLarge = files.filter((f) => f.size > MAX_IMAGE_SIZE);
     if (tooLarge.length > 0) {
-      alert(
+      setError(
         `The following images are too large (max 10MB): ${tooLarge.map((f) => f.name).join(", ")}`
       );
       return;
@@ -889,7 +891,7 @@ export default function ImageStudio({
 
       handleUploadSelect({ urls });
     } catch (err) {
-      alert(`Image upload failed: ${err.message}`);
+      setError(`Image upload failed: ${err.message}`);
     } finally {
       setGenerating(false);
     }
@@ -1012,12 +1014,12 @@ export default function ImageStudio({
 
     if (imageMode) {
       if (uploadedImageUrls.length === 0) {
-        alert("Please upload a reference image first.");
+        setError("Please upload a reference image first.");
         return;
       }
     } else {
       if (!prompt.trim()) {
-        alert("Please enter a prompt to generate an image.");
+        setError("Please enter a prompt to generate an image.");
         return;
       }
     }
@@ -1411,6 +1413,7 @@ export default function ImageStudio({
           />
         </div>
       )}
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }

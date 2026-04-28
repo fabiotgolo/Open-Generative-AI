@@ -14,6 +14,7 @@ import {
   getResolutionsForI2VModel,
   getModesForModel,
 } from "../models.js";
+import ErrorModal from "./ErrorModal";
 
 // ── tiny helpers ──────────────────────────────────────────────────────────────
 
@@ -293,6 +294,7 @@ export default function VideoStudio({
   // ── history ──
   const [localHistory, setLocalHistory] = useState([]);
   const [activeHistoryIdx, setActiveHistoryIdx] = useState(0);
+  const [error, setError] = useState(null);
 
   // ── dropdown ──
   const [openDropdown, setOpenDropdown] = useState(null); // 'model'|'ar'|'duration'|'resolution'|'quality'|'mode'|null
@@ -506,7 +508,7 @@ export default function VideoStudio({
 
   const processDroppedImage = async (file) => {
     if (file.size > 10 * 1024 * 1024) {
-      alert("Image exceeds 10MB limit.");
+      setError("Image exceeds 10MB limit.");
       return;
     }
     setImageUploading(true);
@@ -528,7 +530,7 @@ export default function VideoStudio({
       }
       setPromptDisabled(false);
     } catch (err) {
-      alert(`Image upload failed: ${err.message}`);
+      setError(`Image upload failed: ${err.message}`);
     } finally {
       setImageUploading(false);
       setImageProgress(0);
@@ -537,7 +539,7 @@ export default function VideoStudio({
 
   const processDroppedVideo = async (file) => {
     if (file.size > 50 * 1024 * 1024) {
-      alert("Video exceeds 50MB limit.");
+      setError("Video exceeds 50MB limit.");
       return;
     }
     setVideoUploading(true);
@@ -560,7 +562,7 @@ export default function VideoStudio({
       setPrompt("");
       setPromptDisabled(true);
     } catch (err) {
-      alert(`Video upload failed: ${err.message}`);
+      setError(`Video upload failed: ${err.message}`);
     } finally {
       setVideoUploading(false);
       setVideoProgress(0);
@@ -615,7 +617,7 @@ export default function VideoStudio({
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert("Image exceeds 10MB limit.");
+      setError("Image exceeds 10MB limit.");
       return;
     }
     setImageUploading(true);
@@ -642,7 +644,7 @@ export default function VideoStudio({
       setPromptDisabled(false);
     } catch (err) {
       console.error("[VideoStudio] Image upload failed:", err);
-      alert(`Image upload failed: ${err.message}`);
+      setError(`Image upload failed: ${err.message}`);
     } finally {
       setImageUploading(false);
       setImageProgress(0);
@@ -665,7 +667,7 @@ export default function VideoStudio({
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > 50 * 1024 * 1024) {
-      alert("Video exceeds 50MB limit.");
+      setError("Video exceeds 50MB limit.");
       return;
     }
     setVideoUploading(true);
@@ -691,7 +693,7 @@ export default function VideoStudio({
       setPromptDisabled(true);
     } catch (err) {
       console.error("[VideoStudio] Video upload failed:", err);
-      alert(`Video upload failed: ${err.message}`);
+      setError(`Video upload failed: ${err.message}`);
     } finally {
       setVideoUploading(false);
       setVideoProgress(0);
@@ -759,24 +761,24 @@ export default function VideoStudio({
 
     if (v2vMode) {
       if (!uploadedVideoUrl) {
-        alert("Please upload a video first.");
+        setError("Please upload a video first.");
         return;
       }
     } else if (isExtendMode) {
       if (!lastGenerationId) {
-        alert(
+        setError(
           "No Seedance 2.0 generation found to extend. Generate a video first.",
         );
         return;
       }
     } else if (imageMode) {
       if (!uploadedImageUrl) {
-        alert("Please upload a start frame image first.");
+        setError("Please upload a start frame image first.");
         return;
       }
     } else {
       if (!trimmedPrompt) {
-        alert("Please enter a prompt to generate a video.");
+        setError("Please enter a prompt to generate a video.");
         return;
       }
     }
@@ -1578,6 +1580,7 @@ export default function VideoStudio({
           />
         </div>
       )}
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { generateImage, uploadFile } from "../muapi.js";
+import ErrorModal from "./ErrorModal.jsx";
 
 // ─── Constants (inlined from promptUtils) ───────────────────────────────────
 
@@ -469,6 +470,7 @@ export default function CinemaStudio({
   const [imageUploadProgress, setImageUploadProgress] = useState(0);
   const imageInputRef = useRef(null);
   const [activeHistoryIndex, setactiveHistoryIndex] = useState(null);
+  const [error, setError] = useState(null);
 
   // ── Internal history state (used when historyItems prop is not provided) ──
   const [internalHistory, setInternalHistory] = useState([]);
@@ -496,6 +498,7 @@ export default function CinemaStudio({
       if (url) setUploadedImage(url);
     } catch (err) {
       console.error("Image upload failed:", err);
+      setError("Image upload failed: " + err.message);
     } finally {
       setIsUploadingImage(false);
       setImageUploadProgress(0);
@@ -632,7 +635,7 @@ export default function CinemaStudio({
       }
     } catch (e) {
       console.error(e);
-      alert("Generation Failed: " + e.message);
+      setError("Generation Failed: " + e.message);
     } finally {
       setIsGenerating(false);
     }
@@ -1025,6 +1028,8 @@ export default function CinemaStudio({
         settings={settings}
         onSettingsChange={setSettings}
       />
+
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }

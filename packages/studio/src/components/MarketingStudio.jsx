@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { uploadFile, generateMarketingStudioAd } from "../muapi.js";
+import ErrorModal from "./ErrorModal.jsx";
 
 const SCROLLBAR_STYLE = `
   .custom-scrollbar-thin::-webkit-scrollbar {
@@ -252,6 +253,7 @@ export default function MarketingStudio({ apiKey, droppedFiles, onFilesHandled }
   const [dropdown, setDropdown] = useState(null); // 'format' | 'avatar' | 'ratio' | 'res' | 'duration'
   const [uploadProgress, setUploadProgress] = useState({ product: 0, avatar: 0, additional: 0 });
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
+  const [error, setError] = useState(null);
 
   const textareaRef = useRef(null);
 
@@ -310,7 +312,7 @@ export default function MarketingStudio({ apiKey, droppedFiles, onFilesHandled }
         try {
           const url = await uploadFile(apiKey, file, (pct) => setUploadProgress(p => ({ ...p, additional: pct })));
           setAdditionalImages(prev => [...prev, url].slice(0, 6));
-        } catch (err) { alert(err.message); }
+        } catch (err) { setError(err.message); }
       }
     } else {
       const file = files[0];
@@ -318,14 +320,14 @@ export default function MarketingStudio({ apiKey, droppedFiles, onFilesHandled }
         const url = await uploadFile(apiKey, file, (pct) => setUploadProgress(p => ({ ...p, [target]: pct })));
         if (target === 'product') setProductImage(url);
         else setAvatarImage(url);
-      } catch (err) { alert(err.message); }
+      } catch (err) { setError(err.message); }
     }
     setUploadProgress(p => ({ ...p, [target]: 0 }));
   };
 
   const handleGenerate = async () => {
-    if (!prompt.trim()) return alert("Please enter an ad script.");
-    if (!productImage) return alert("Please upload a product image.");
+    if (!prompt.trim()) return setError("Please enter an ad script.");
+    if (!productImage) return setError("Please upload a product image.");
 
     setIsGenerating(true);
     try {
@@ -350,7 +352,7 @@ export default function MarketingStudio({ apiKey, droppedFiles, onFilesHandled }
         setFullscreenUrl(result.url);
       }
     } catch (err) {
-      alert("Generation failed: " + err.message);
+      setError("Generation failed: " + err.message);
     } finally {
       setIsGenerating(false);
     }
@@ -602,6 +604,8 @@ export default function MarketingStudio({ apiKey, droppedFiles, onFilesHandled }
           <video src={fullscreenUrl} controls autoPlay className="max-w-[95vw] max-h-[95vh] rounded-lg shadow-4xl animate-scale-up" onClick={e => e.stopPropagation()} />
         </div>
       )}
+
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }

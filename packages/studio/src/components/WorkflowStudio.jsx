@@ -15,6 +15,7 @@ import {
   getWorkflowData,
 } from "../muapi.js";
 import dynamic from "next/dynamic";
+import ErrorModal from "./ErrorModal";
 
 const WorkflowUI = dynamic(() => import("./WorkflowUI"), {
   ssr: false,
@@ -285,7 +286,7 @@ export default function WorkflowStudio({ apiKey, isHeaderVisible = true, onToggl
       setWorkflows((prev) => prev.filter((w) => w.id !== wfId));
     } catch (err) {
       console.error("Delete failed:", err);
-      alert("Failed to delete workflow");
+      setError("Failed to delete workflow");
     } finally {
       setIsDeletingId(null);
     }
@@ -307,7 +308,7 @@ export default function WorkflowStudio({ apiKey, isHeaderVisible = true, onToggl
       setRenamingWorkflow(null);
     } catch (err) {
       console.error("Rename failed:", err);
-      alert("Failed to rename workflow");
+      setError("Failed to rename workflow");
     }
   };
 
@@ -661,32 +662,7 @@ export default function WorkflowStudio({ apiKey, isHeaderVisible = true, onToggl
 
               {/* Preview Panel */}
               <div className="flex-1 overflow-y-auto p-8 lg:p-12 bg-[#050505] flex items-center justify-center min-h-[500px]">
-                {error && (
-                  <div className="w-full max-w-md p-6 bg-red-500/10 border border-red-500/20 rounded-2xl flex flex-col items-center gap-4 animate-shake">
-                    <div className="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center text-red-500">
-                      <svg
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="8" x2="12" y2="12" />
-                        <line x1="12" y1="16" x2="12.01" y2="16" />
-                      </svg>
-                    </div>
-                    <div className="text-center">
-                      <span className="text-[10px] font-black text-red-500 uppercase tracking-widest block mb-1">
-                        Execution Error
-                      </span>
-                      <p className="text-white/60 text-sm leading-relaxed">
-                        {error}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                {/* Error handled by the global ErrorModal below */}
 
                 {!isExecuting && !result && !error && (
                   <div className="flex flex-col items-center gap-6 opacity-40">
@@ -829,6 +805,7 @@ export default function WorkflowStudio({ apiKey, isHeaderVisible = true, onToggl
             </div>
           )}
         </div>
+        <ErrorModal error={error} onClose={() => setError(null)} />
       </div>
     );
   }
@@ -975,6 +952,7 @@ export default function WorkflowStudio({ apiKey, isHeaderVisible = true, onToggl
           </form>
         </div>
       )}
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }

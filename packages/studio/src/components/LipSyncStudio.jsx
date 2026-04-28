@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { processLipSync, uploadFile } from "../muapi.js";
+import ErrorModal from "./ErrorModal.jsx";
 import {
   lipsyncModels,
   imageLipSyncModels,
@@ -363,6 +364,7 @@ export default function LipSyncStudio({
   const [fullscreenUrl, setFullscreenUrl] = useState(null);
   const [view, setView] = useState("input"); // 'input' | 'result'
   const [activeResultUrl, setActiveResultUrl] = useState(null);
+  const [error, setError] = useState(null);
 
   // ── History ─────────────────────────────────────────────────────────────
   // If historyItems prop is provided, use it; otherwise use internal state.
@@ -471,7 +473,7 @@ export default function LipSyncStudio({
   const handleImageUpload = useCallback(
     async (file) => {
       if (file.size > 10 * 1024 * 1024) {
-        alert("Image exceeds 10MB limit.");
+        setError("Image exceeds 10MB limit.");
         return;
       }
       setImageState(UPLOAD_STATE.UPLOADING);
@@ -485,7 +487,7 @@ export default function LipSyncStudio({
         setImageState(UPLOAD_STATE.READY);
       } catch (err) {
         setImageState(UPLOAD_STATE.IDLE);
-        alert(`Image upload failed: ${err.message}`);
+        setError(`Image upload failed: ${err.message}`);
       } finally {
         setImageProgress(0);
       }
@@ -496,7 +498,7 @@ export default function LipSyncStudio({
   const handleVideoPick = useCallback(
     async (file) => {
       if (file.size > 50 * 1024 * 1024) {
-        alert("Video exceeds 50MB limit.");
+        setError("Video exceeds 50MB limit.");
         return;
       }
       setVideoState(UPLOAD_STATE.UPLOADING);
@@ -510,7 +512,7 @@ export default function LipSyncStudio({
         setVideoState(UPLOAD_STATE.READY);
       } catch (err) {
         setVideoState(UPLOAD_STATE.IDLE);
-        alert(`Video upload failed: ${err.message}`);
+        setError(`Video upload failed: ${err.message}`);
       } finally {
         setVideoProgress(0);
       }
@@ -521,7 +523,7 @@ export default function LipSyncStudio({
   const handleAudioPick = useCallback(
     async (file) => {
       if (file.size > 10 * 1024 * 1024) {
-        alert("Audio file exceeds 10MB limit.");
+        setError("Audio file exceeds 10MB limit.");
         return;
       }
       setAudioState(UPLOAD_STATE.UPLOADING);
@@ -535,7 +537,7 @@ export default function LipSyncStudio({
         setAudioState(UPLOAD_STATE.READY);
       } catch (err) {
         setAudioState(UPLOAD_STATE.IDLE);
-        alert(`Audio upload failed: ${err.message}`);
+        setError(`Audio upload failed: ${err.message}`);
       } finally {
         setAudioProgress(0);
       }
@@ -616,15 +618,15 @@ export default function LipSyncStudio({
   // ── Generation ──────────────────────────────────────────────────────────
   const handleGenerate = async () => {
     if (!audioUrl) {
-      alert("Please upload an audio file first.");
+      setError("Please upload an audio file first.");
       return;
     }
     if (inputMode === "image" && !imageUrl) {
-      alert("Please upload a portrait image first.");
+      setError("Please upload a portrait image first.");
       return;
     }
     if (inputMode === "video" && !videoUrl) {
-      alert("Please upload a source video first.");
+      setError("Please upload a source video first.");
       return;
     }
 
@@ -1081,6 +1083,8 @@ export default function LipSyncStudio({
           />
         </div>
       )}
+
+      <ErrorModal error={error} onClose={() => setError(null)} />
     </div>
   );
 }
