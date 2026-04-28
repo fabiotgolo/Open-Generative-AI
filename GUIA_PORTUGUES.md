@@ -33,6 +33,25 @@ O **Image Studio** é a ferramenta principal para criação de imagens de alta q
 
 ---
 
+## 🎬 Tutorial: Como usar o Video Studio
+
+O **Video Studio** permite criar animações e vídeos cinematográficos a partir de texto ou imagens. Siga os passos abaixo:
+
+1.  **Acesse o Estúdio**: Clique em **Video Studio** no menu superior.
+2.  **Escolha o Modo**:
+    - **Text to Video**: Para gerar um vídeo do zero a partir de uma descrição.
+    - **Image to Video**: Para animar uma imagem que você já possui.
+3.  **Selecione o Modelo**: No topo, escolha entre modelos poderosos como *Kling*, *Sora*, *Wan 2.2* ou *Runway*.
+4.  **Configure o Prompt e Movimento**:
+    - No campo de texto, descreva a ação que deseja ver.
+    - **Motion Score**: Ajuste a intensidade do movimento (quanto maior, mais dinâmica a cena).
+    - **Duration**: Escolha a duração do clipe.
+5.  **Upload de Imagem (Se I2V)**: Se estiver animando uma imagem, arraste o arquivo para a área de upload.
+6.  **Gere o Vídeo**: Clique no botão **Generate**. Note que a geração de vídeo leva mais tempo que a de imagem.
+7.  **Visualize e Baixe**: Dê o play no resultado final e use o ícone de download para salvar.
+
+---
+
 ## ✨ Principais Recursos
 
 ### 1. Image Studio (Estúdio de Imagem)
